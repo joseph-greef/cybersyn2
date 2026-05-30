@@ -416,6 +416,7 @@ events.bind(
 
 cs2.on_train_departed(function(train, cstrain, stop)
 	if not cstrain or not stop then return end
+	if stop:is_forwarding_orders() then stop = stop:get_master_stop() end
 	-- Clear output of wagon split combinators
 	for _, comb in cs2.iterate_combinators(stop) do
 		if comb.mode == "wagon_split" then comb:direct_write_outputs(empty) end
@@ -477,6 +478,7 @@ cs2.on_train_arrived(function(train, cstrain, stop)
 	then
 		return
 	end
+	if stop:is_forwarding_orders() then stop = stop:get_master_stop() end
 	local delivery = cs2.get_delivery(cstrain.delivery_id) --[[@as Cybersyn.TrainDelivery?]]
 	if not delivery then return end
 	if delivery.from_id == stop.id then

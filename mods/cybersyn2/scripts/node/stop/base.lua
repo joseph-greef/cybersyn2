@@ -354,6 +354,16 @@ function TrainStop:is_sharing_inventory()
 	return (self.shared_inventory_master ~= nil) or self.is_master
 end
 
+---@return boolean is_forwarding Whether or not this stop is forwarding its orders to its master stop.
+function TrainStop:is_forwarding_orders()
+	local station_comb = self:get_combinator_with_mode("station")
+	if station_comb then
+		return station_comb:get_shared_inventory_forward_orders()
+	else
+		return false
+	end
+end
+
 ---@return Cybersyn.TrainStop[] slaves All slave stops sharing inventory from this stop.
 function TrainStop:get_slaves()
 	local station_comb = self:get_combinator_with_mode("station")
@@ -372,6 +382,18 @@ function TrainStop:get_slaves()
 			if slave_stop and slave_stop:is_valid() then return slave_stop end
 		end
 	end)
+end
+
+---@return Cybersyn.TrainStop|nil master_stop The master of this stop, or nil if it has none.
+function TrainStop:get_master_stop()
+	if self.shared_inventory_master then
+		local master_stop = cs2.get_stop(self.shared_inventory_master)
+		if master_stop and master_stop:is_valid() then
+			return master_stop
+		end
+	end
+	--If fallthrough then no master
+	return nil
 end
 
 ---Share this stop's inventory to a slave.
@@ -457,12 +479,16 @@ end
 
 -- Forward train_arrived events to stops
 cs2.on_train_arrived(function(train, cstrain, stop)
-	if cstrain and stop then stop:train_arrived(cstrain, train) end
+	if not cstrain or not stop then return end
+	if stop:is_forwarding_orders() then stop = stop:get_master_stop() end
+	stop:train_arrived(cstrain, train)
 end)
 
 -- Forward train_departed events to stops
 cs2.on_train_departed(function(train, cstrain, stop)
-	if cstrain and stop then stop:train_departed(cstrain, train) end
+	if not cstrain or not stop then return end
+	if stop:is_forwarding_orders() then stop = stop:get_master_stop() end
+	stop:train_departed(cstrain, train)
 end)
 
 --------------------------------------------------------------------------------

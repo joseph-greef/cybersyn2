@@ -166,6 +166,7 @@ events.bind(
 -- On train departure, clear all wagon combs.
 cs2.on_train_departed(function(train, cstrain, stop)
 	if not cstrain or not stop then return end
+	if stop:is_forwarding_orders() then stop = stop:get_master_stop() end
 	for _, comb in cs2.iterate_combinators(stop) do
 		if comb.mode == "wagon_contents" then clear_combinator(comb) end
 	end
@@ -173,6 +174,7 @@ end)
 
 cs2.on_train_arrived(function(train, cstrain, stop)
 	if not cstrain or not stop then return end
+	if stop:is_forwarding_orders() then stop = stop:get_master_stop() end
 	for _, comb in cs2.iterate_combinators(stop) do
 		if comb.mode == "wagon_contents" then
 			local wagon = comb:find_connected_wagon()

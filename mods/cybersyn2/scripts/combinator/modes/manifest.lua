@@ -168,11 +168,13 @@ end
 
 cs2.on_train_arrived(function(train, cstrain, stop)
 	if not cstrain or not stop then return end
+	if stop:is_forwarding_orders() then stop = stop:get_master_stop() end
 	return set_manifest_outputs(cstrain, stop)
 end)
 
 cs2.on_train_departed(function(train, cstrain, stop)
 	if not cstrain or not stop then return end
+	if stop:is_forwarding_orders() then stop = stop:get_master_stop() end
 	-- On train departure, clear all manifest combs.
 	return clear_manifest_outputs(stop)
 end)

@@ -44,6 +44,7 @@ local If = ultros.If
 ---@field public get_signal_reserved_fluid fun(self: Cybersyn.Combinator): SignalID?
 ---@field public get_signal_spillover fun(self: Cybersyn.Combinator): SignalID?
 ---@field public get_shared_inventory_independent_orders fun(self: Cybersyn.Combinator): boolean
+---@field public get_shared_inventory_forward_orders fun(self: Cybersyn.Combinator): boolean
 ---@field public get_fullness_when_providing fun(self: Cybersyn.Combinator): boolean
 ---@field public get_allow_strict fun(): boolean
 ---@field public get_allow_bidi fun(): boolean
@@ -106,6 +107,11 @@ cs2.register_flag_setting(
 	"shared_inventory_independent_orders",
 	"station_flags",
 	6
+)
+cs2.register_flag_setting(
+	"shared_inventory_forward_orders",
+	"station_flags",
+	8
 )
 
 -- Allowlist
@@ -428,6 +434,16 @@ relm.define_element({
 					"shared_inventory_independent_orders",
 					true,
 					not is_slave
+				),
+				gui.Checkbox(
+					"Forward orders",
+					"If checked, this station will not process any orders it receives and instead forward them to it's master station.",
+					props.combinator,
+					"shared_inventory_forward_orders",
+					false,
+					not is_slave,
+					false,
+					false
 				),
 			}),
 			ultros.WellSection({
